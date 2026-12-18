@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+    <link rel="stylesheet" href="xterm.css"/>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: #05080C;
+            overflow: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #term {
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 8px 10px;
+            box-sizing: border-box;
+        }
+        .xterm .xterm-viewport {
+            background-color: transparent !important;
+            scrollbar-width: thin;
+        }
+        .xterm-viewport::-webkit-scrollbar {
+            width: 6px;
+        }
+        .xterm-viewport::-webkit-scrollbar-thumb {
+            background: #1E2C39;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+<div id="term"></div>
+<script src="xterm.js"></script>
+<script src="xterm-addon-fit.js"></script>
+<script src="xterm-addon-web-links.js"></script>
+<script>
+    (function () {
+        var params = new URLSearchParams(location.search);
+        var fontSize = parseInt(params.get('fontSize') || '14', 10);
+        var themeName = params.get('theme') || 'cyber';
+
+        var themes = {
+            cyber: {
+                background: '#05080C',
+                foreground: '#D6E4EE',
+                cursor: '#22D3EE',
+                cursorAccent: '#05080C',
+                selectionBackground: '#164E63',
+                black: '#0B1220', red: '#F87171', green: '#34D399', yellow: '#FBBF24',
+                blue: '#60A5FA', magenta: '#C084FC', cyan: '#22D3EE', white: '#E2E8F0',
+                brightBlack: '#5C7183', brightRed: '#FCA5A5', brightGreen: '#6EE7B7',
+                brightYellow: '#FDE68A', brightBlue: '#93C5FD', brightMagenta: '#D8B4FE',
+                brightCyan: '#67E8F9', brightWhite: '#F8FAFC'
+            },
+            ocean: {
+                background: '#04121C',
+                foreground: '#BFD9EA',
+                cursor: '#38BDF8',
+                cursorAccent: '#04121C',
+                selectionBackground: '#0C4A6E',
+                black: '#071826', red: '#FB7185', green: '#2DD4BF', yellow: '#FACC15',
+                blue: '#38BDF8', magenta: '#A78BFA', cyan: '#22D3EE', white: '#E0F2FE',
+                brightBlack: '#64748B', brightRed: '#FDA4AF', brightGreen: '#5EEAD4',
+                brightYellow: '#FDE047', brightBlue: '#7DD3FC', brightMagenta: '#C4B5FD',
+                brightCyan: '#67E8F9', brightWhite: '#F0F9FF'
+            },
+            mono: {
+                background: '#0A0A0A',
+                foreground: '#D4D4D4',
+                cursor: '#FAFAFA',
+                cursorAccent: '#0A0A0A',
+                selectionBackground: '#3F3F46',
+                black: '#1C1C1C', red: '#E5A5A5', green: '#B5D6A7', yellow: '#E8D58B',
+                blue: '#A5C8E5', magenta: '#C9B5E8', cyan: '#A5E5E0', white: '#E4E4E7',
+                brightBlack: '#71717A', brightRed: '#F0BDBD', brightGreen: '#CBE8BF',
+                brightYellow: '#F3E6AE', brightBlue: '#C2DDF0', brightMagenta: '#DCCBF0',
+                brightCyan: '#C2F0EC', brightWhite: '#FAFAFA'
+            }
+        };
+
+        var term = new Terminal({
+            fontFamily: "'JetBrains Mono', 'Cascadia Mono', 'DejaVu Sans Mono', monospace",
+            fontSize: fontSize,
+            lineHeight: 1.25,
+            cursorBlink: true,
+            cursorStyle: 'block',
+            scrollback: 10000,
+            allowProposedApi: true,
+            rightClickSelectsWord: true,
+            macOptionIsMeta: true,
+            theme: themes[themeName] || themes.cyber
+        });
+
+        var fitAddon = new FitAddon.FitAddon();
+        term.loadAddon(fitAddon);
+        term.open(document.getElementById('term'));
+
+        var decoder = new TextDecoder('utf-8');
+        var encoder = new TextEncoder();
+
+        function b64ToBytes(b64) {
+            var bin = atob(b64);
+            var out = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+            return out;
+        }
+
+        function bytesToB64(bytes) {
+            var bin = '';
+            var chunk = 0x8000;
+            for (var i = 0; i < bytes.length; i += chunk) {
+                bin += String.fromCharCode.apply(null, bytes.subarray(i, Math.min(i + chunk, bytes.length)));
+            }
+            return btoa(bin);
+        }
+
+        function safeFit() {
+            applyLayout();
+            try {
+                if (term.rows > 0 && term.cols > 0) fitAddon.fit();
+            } catch (e) {
+            }
+        }
+
+        // Android WebView 在部分设备上 100vh 会计算为 0，这里用 JS 显式设置像素尺寸
+        function applyLayout() {
+            var el = document.getElementById('term');
+            if (!el) return;
+            var w = window.innerWidth || document.documentElement.clientWidth || 0;
+            var h = window.innerHeight || document.documentElement.clientHeight || 0;
+            if (w > 0 && el.style.width !== w + 'px') el.style.width = w + 'px';
+            if (h > 0 && el.style.height !== h + 'px') el.style.height = h + 'px';
+        }
+
+        window.AzTerm = {
+            writeB64: function (b64) {
+                try {
+                    term.write(decoder.decode(b64ToBytes(b64), {stream: true}));
+                } catch (e) {
+                }
+            },
+            clear: function () {
+                term.clear();
+                term.write('\x1b[2J\x1b[H');
+            },
+            focus: function () {
+                term.focus();
+            },
+            blur: function () {
+                term.blur();
+            },
+            fit: function () {
+                safeFit();
+                if (window.AzBridge && window.AzBridge.onResize) {
+                    window.AzBridge.onResize(term.cols, term.rows);
+                }
+            },
+            setFontSize: function (size) {
+                term.options.fontSize = size;
+                safeFit();
+            },
+            paste: function (text) {
+                term.paste(text);
+            },
+            setTheme: function (name) {
+                if (themes[name]) {
+                    term.options.theme = themes[name];
+                    document.body.style.background = themes[name].background;
+                }
+            },
+            getSelection: function () {
+                return term.getSelection();
+            },
+            selectAll: function () {
+                term.selectAll();
+            }
+        };
+
+        term.onData(function (data) {
+            if (window.AzBridge && window.AzBridge.onInput) {
+                window.AzBridge.onInput(bytesToB64(encoder.encode(data)));
+            }
+        });
+
+        term.onResize(function (size) {
+            if (window.AzBridge && window.AzBridge.onResize) {
+                window.AzBridge.onResize(size.cols, size.rows);
+            }
+        });
+
+        term.onSelectionChange(function () {
+            if (window.AzBridge && window.AzBridge.onSelection) {
+                window.AzBridge.onSelection(term.getSelection());
+            }
+        });
+
+        try {
+            var links = new WebLinksAddon.WebLinksAddon(function (event, uri) {
+                event.preventDefault();
+                if (window.AzBridge && window.AzBridge.onLink) window.AzBridge.onLink(uri);
+            });
+            term.loadAddon(links);
+        } catch (e) {
+        }
+
+        function report() {
+            safeFit();
+            if (window.AzBridge && window.AzBridge.onResize) {
+                window.AzBridge.onResize(term.cols, term.rows);
+            }
+        }
+
+        window.addEventListener('resize', function () {
+            setTimeout(report, 16);
+        });
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', function () {
+                setTimeout(report, 16);
+            });
+        }
+
+        setTimeout(report, 60);
+        setTimeout(function () {
+            if (window.AzBridge && window.AzBridge.onReady) window.AzBridge.onReady();
+        }, 0);
+    })();
+</script>
+</body>
+</html>
