@@ -66,6 +66,7 @@ import com.azssh.data.ConfigState
 import com.azssh.data.HostProfile
 import com.azssh.ssh.RemoteEntry
 import com.azssh.ssh.SftpClient
+import com.azssh.ssh.friendlyError
 import com.azssh.ui.MainViewModel
 import com.azssh.ui.components.AzField
 import com.azssh.ui.components.ConfirmDialog
@@ -217,7 +218,7 @@ private fun FileBrowser(
                 entries = list
                 path = target
             } catch (e: Throwable) {
-                error = e.message ?: "读取目录失败"
+                error = friendlyError(e)
             } finally {
                 loading = false
             }
@@ -244,7 +245,7 @@ private fun FileBrowser(
                 }
                 path = target
             } catch (e: Throwable) {
-                error = e.message ?: "SFTP 连接失败"
+                error = friendlyError(e)
             } finally {
                 loading = false
             }
@@ -299,7 +300,7 @@ private fun FileBrowser(
                 transfer = "上传完成"
                 load(path)
             } catch (e: Throwable) {
-                error = e.message ?: "上传失败"
+                error = friendlyError(e)
             } finally {
                 transferProgress = null
                 transfer = null
@@ -325,7 +326,7 @@ private fun FileBrowser(
                 }
                 transfer = "已保存 ${entry.name}"
             } catch (e: Throwable) {
-                error = e.message ?: "下载失败"
+                error = friendlyError(e)
             } finally {
                 transferProgress = null
                 transfer = null
@@ -450,7 +451,7 @@ private fun FileBrowser(
                         onClient().mkdir(SftpClient.joinPath(path, name))
                         load(path)
                     } catch (e: Throwable) {
-                        error = e.message
+                        error = friendlyError(e)
                     }
                 }
             },
@@ -470,7 +471,7 @@ private fun FileBrowser(
                         onClient().rename(entry.path, SftpClient.joinPath(SftpClient.parentOf(entry.path), name))
                         load(path)
                     } catch (e: Throwable) {
-                        error = e.message
+                        error = friendlyError(e)
                     }
                 }
             },
@@ -491,7 +492,7 @@ private fun FileBrowser(
                         onClient().delete(entry.path, entry.isDir)
                         load(path)
                     } catch (e: Throwable) {
-                        error = e.message
+                        error = friendlyError(e)
                     }
                 }
             },

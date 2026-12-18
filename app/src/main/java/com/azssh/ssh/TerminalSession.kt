@@ -168,7 +168,7 @@ class TerminalSession(
 
     private fun fail(e: Throwable) {
         if (stopped.getAndSet(true)) return
-        val message = e.message ?: e.javaClass.simpleName
+        val message = friendlyError(e)
         _state.value = _state.value.copy(phase = Phase.ERROR, message = message)
         closeQuietly()
     }

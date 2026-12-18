@@ -53,7 +53,7 @@ class SftpClient(
             throw e
         } catch (e: Throwable) {
             close()
-            throw SftpException(e.message ?: "SFTP 连接失败", e)
+            throw SftpException(friendlyError(e), e)
         }
     }
 
@@ -82,7 +82,7 @@ class SftpClient(
                 .sortedWith(compareByDescending<RemoteEntry> { it.isDir }.thenBy { it.name.lowercase() })
                 .toList()
         } catch (e: Throwable) {
-            throw SftpException(e.message ?: "无法读取目录 $path", e)
+            throw SftpException(friendlyError(e), e)
         }
     }
 
@@ -170,7 +170,7 @@ class SftpClient(
     private inline fun <T> runOp(block: () -> T): T = try {
         block()
     } catch (e: Throwable) {
-        throw SftpException(e.message ?: "SFTP 操作失败", e)
+        throw SftpException(friendlyError(e), e)
     }
 
     fun close() {

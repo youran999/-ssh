@@ -41,7 +41,7 @@ class ForwardManager(
                 stacks[rule.id] = stack
                 update(rule.id, Status(running = true, boundPort = bound))
             } catch (e: Throwable) {
-                update(rule.id, Status(error = e.message ?: "端口转发启动失败"))
+                update(rule.id, Status(error = friendlyError(e)))
             }
         }
     }

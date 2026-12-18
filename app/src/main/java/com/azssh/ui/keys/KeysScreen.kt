@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.azssh.data.ConfigState
 import com.azssh.data.SshKeyMeta
+import com.azssh.ssh.friendlyError
 import com.azssh.ui.MainViewModel
 import com.azssh.ui.components.AzField
 import com.azssh.ui.components.ConfirmDialog
@@ -160,7 +161,7 @@ fun KeysScreen(vm: MainViewModel, config: ConfigState) {
                             generating = false
                             Toast.makeText(context, "已生成 ${it.type} 密钥", Toast.LENGTH_SHORT).show()
                         },
-                        onFailure = { onResult(it.message ?: "生成失败（${it.javaClass.simpleName}）") },
+                        onFailure = { onResult(friendlyError(it)) },
                     )
                 }
             },
@@ -177,7 +178,7 @@ fun KeysScreen(vm: MainViewModel, config: ConfigState) {
                             importing = false
                             Toast.makeText(context, "已导入密钥", Toast.LENGTH_SHORT).show()
                         },
-                        onFailure = { onResult(it.message ?: "导入失败（${it.javaClass.simpleName}）") },
+                        onFailure = { onResult(friendlyError(it)) },
                     )
                 }
             },

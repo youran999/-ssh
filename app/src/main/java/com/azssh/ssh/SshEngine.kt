@@ -96,18 +96,7 @@ object SshEngine {
         return session
     }
 
-    private fun readableMessage(e: Throwable): String {
-        val raw = e.message ?: e.javaClass.simpleName
-        return when {
-            raw.contains("Auth fail", true) -> "认证失败：请检查用户名、密码或密钥"
-            raw.contains("Connection refused", true) -> "连接被拒绝：目标端口未开放"
-            raw.contains("timed out", true) || raw.contains("timeout", true) -> "连接超时"
-            raw.contains("UnknownHostException", true) -> "无法解析主机地址"
-            raw.contains("Network is unreachable", true) -> "网络不可达"
-            raw.contains("invalid privatekey", true) -> "私钥格式或口令不正确"
-            else -> raw
-        }
-    }
+    private fun readableMessage(e: Throwable): String = friendlyError(e)
 }
 
 private class PasswordUserInfo(private val password: String) : UserInfo {
