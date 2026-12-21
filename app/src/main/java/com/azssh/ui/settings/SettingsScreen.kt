@@ -23,11 +23,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -47,6 +51,12 @@ fun SettingsScreen(
     onUpdate: ((AppSettings) -> AppSettings) -> Unit,
     onCloseAllSessions: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val versionName = remember {
+        runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        }.getOrNull() ?: "1.2.0"
+    }
     Column(
         Modifier
             .fillMaxSize()
@@ -168,6 +178,28 @@ fun SettingsScreen(
                     style = MaterialTheme.typography.labelSmall,
                     color = Az.TextMuted,
                 )
+
+                Spacer(Modifier.height(18.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("自动重连", style = MaterialTheme.typography.bodyMedium, color = Az.TextPrimary)
+                        Text(
+                            "连接意外中断时自动重试，最多 5 次（认证或密钥错误不重试）",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Az.TextMuted,
+                        )
+                    }
+                    Switch(
+                        checked = settings.autoReconnect,
+                        onCheckedChange = { enabled -> onUpdate { it.copy(autoReconnect = enabled) } },
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color(0xFF04141A),
+                            checkedTrackColor = Az.Accent,
+                            uncheckedThumbColor = Az.TextMuted,
+                            uncheckedTrackColor = Az.SurfaceHigh,
+                        ),
+                    )
+                }
             }
 
             Panel(Modifier.fillMaxWidth()) {
@@ -218,14 +250,14 @@ fun SettingsScreen(
                     Spacer(Modifier.width(14.dp))
                     Column {
                         Text("AzSSH", style = MaterialTheme.typography.titleLarge, color = Az.TextPrimary)
-                        Text("v1.0.0 · 平板远程运维终端", style = MaterialTheme.typography.bodySmall, color = Az.TextMuted)
+                        Text("v$versionName · 平板远程运维终端", style = MaterialTheme.typography.bodySmall, color = Az.TextMuted)
                     }
                     Spacer(Modifier.weight(1f))
                     Tag("JSch 2.28.9", Az.Green)
                 }
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    "SSH 终端 · SFTP 文件管理 · 多级跳板 · 本地端口转发 · 密钥管理",
+                    "SSH 终端 · SFTP 文件管理 · 多级跳板 · 本地端口转发 · 密钥管理 · 快捷命令",
                     style = MaterialTheme.typography.labelSmall,
                     color = Az.TextMuted,
                 )

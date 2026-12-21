@@ -152,6 +152,7 @@ fun TerminalScreen(
                 when (state.phase) {
                     TerminalSession.Phase.CONNECTED -> Az.Green
                     TerminalSession.Phase.CONNECTING -> Az.Amber
+                    TerminalSession.Phase.RECONNECTING -> Az.Amber
                     TerminalSession.Phase.ERROR -> Az.Red
                     TerminalSession.Phase.CLOSED -> Az.TextMuted
                 }
@@ -176,6 +177,7 @@ fun TerminalScreen(
                 when (state.phase) {
                     TerminalSession.Phase.CONNECTED -> "已连接"
                     TerminalSession.Phase.CONNECTING -> "连接中…"
+                    TerminalSession.Phase.RECONNECTING -> "重连中…"
                     TerminalSession.Phase.ERROR -> "连接失败"
                     TerminalSession.Phase.CLOSED -> "已断开"
                 },
@@ -183,6 +185,7 @@ fun TerminalScreen(
                 color = when (state.phase) {
                     TerminalSession.Phase.CONNECTED -> Az.Green
                     TerminalSession.Phase.CONNECTING -> Az.Amber
+                    TerminalSession.Phase.RECONNECTING -> Az.Amber
                     TerminalSession.Phase.ERROR -> Az.Red
                     TerminalSession.Phase.CLOSED -> Az.TextMuted
                 },
@@ -398,6 +401,7 @@ private fun SessionTabs(
                         when (state.phase) {
                             TerminalSession.Phase.CONNECTED -> Az.Green
                             TerminalSession.Phase.CONNECTING -> Az.Amber
+                            TerminalSession.Phase.RECONNECTING -> Az.Amber
                             TerminalSession.Phase.ERROR -> Az.Red
                             TerminalSession.Phase.CLOSED -> Az.TextMuted
                         },

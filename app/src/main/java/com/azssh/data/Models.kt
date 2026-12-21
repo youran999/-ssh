@@ -59,6 +59,7 @@ data class AppSettings(
     val fontSize: Int = 14,
     val terminalTheme: String = "cyber",
     val keepAliveSeconds: Int = 30,
+    val autoReconnect: Boolean = true,
     val hapticFeedback: Boolean = true,
 )
 
