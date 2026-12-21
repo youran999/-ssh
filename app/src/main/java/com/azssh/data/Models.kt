@@ -45,6 +45,15 @@ data class ForwardRule(
     val autoStart: Boolean = false,
 )
 
+/** 常用命令片段，终端内一键发送 */
+@Serializable
+data class Snippet(
+    val id: String,
+    val name: String,
+    val command: String,
+    val appendEnter: Boolean = true,
+)
+
 @Serializable
 data class AppSettings(
     val fontSize: Int = 14,
@@ -58,10 +67,12 @@ data class ConfigState(
     val hosts: List<HostProfile> = emptyList(),
     val keys: List<SshKeyMeta> = emptyList(),
     val forwards: List<ForwardRule> = emptyList(),
+    val snippets: List<Snippet> = emptyList(),
     val settings: AppSettings = AppSettings(),
 ) {
     fun host(id: String?): HostProfile? = hosts.firstOrNull { it.id == id }
     fun key(id: String?): SshKeyMeta? = keys.firstOrNull { it.id == id }
+    fun snippet(id: String?): Snippet? = snippets.firstOrNull { it.id == id }
     fun forwardsOf(hostId: String): List<ForwardRule> = forwards.filter { it.hostId == hostId }
     fun jumpChain(host: HostProfile): List<HostProfile> {
         val chain = mutableListOf<HostProfile>()

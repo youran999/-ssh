@@ -28,6 +28,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.ContentPaste
@@ -120,6 +121,7 @@ fun TerminalScreen(
     val inputFocus = remember(active.id) { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     var inputValue by remember(active.id) { mutableStateOf("") }
+    var showSnippets by remember(active.id) { mutableStateOf(false) }
     val imeVisible = WindowInsets.isImeVisible
 
     LaunchedEffect(active.id, state.phase) {
@@ -187,6 +189,7 @@ fun TerminalScreen(
             )
             Spacer(Modifier.width(12.dp))
 
+            ToolbarIcon(Icons.Outlined.Bolt, "快捷命令") { showSnippets = true }
             ToolbarIcon(Icons.Outlined.ContentCopy, "复制选中") {
                 if (controller?.copySelection(context) == true) {
                     Toast.makeText(context, "已复制", Toast.LENGTH_SHORT).show()
@@ -326,6 +329,23 @@ fun TerminalScreen(
                 "SSH 加密通道",
                 style = MaterialTheme.typography.labelSmall,
                 color = Az.Green.copy(alpha = 0.8f),
+            )
+        }
+
+        if (showSnippets) {
+            SnippetPanel(
+                snippets = config.snippets,
+                onSend = { snippet ->
+                    val payload = snippet.command + if (snippet.appendEnter) "\r" else ""
+                    active.write(payload.toByteArray())
+                    Toast.makeText(context, "已发送「${snippet.name}」", Toast.LENGTH_SHORT).show()
+                    inputFocus.requestFocus()
+                },
+                onSave = { snippet ->
+                    vm.saveSnippet(if (snippet.id.isBlank()) snippet.copy(id = vm.newSnippetId()) else snippet)
+                },
+                onDelete = { vm.deleteSnippet(it.id) },
+                onDismiss = { showSnippets = false },
             )
         }
     }

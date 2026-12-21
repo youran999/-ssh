@@ -11,6 +11,7 @@ import com.azssh.data.AppSettings
 import com.azssh.data.AuthType
 import com.azssh.data.ForwardRule
 import com.azssh.data.HostProfile
+import com.azssh.data.Snippet
 import com.azssh.data.SshKeyMeta
 import com.azssh.ssh.KeyTools
 import com.azssh.ssh.TerminalSession
@@ -170,6 +171,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun startForward(rule: ForwardRule) = app.forwards.start(rule)
 
     fun stopForward(ruleId: String) = app.forwards.stop(ruleId)
+
+    // ---------- 快捷命令 ----------
+
+    fun newSnippetId(): String = UUID.randomUUID().toString()
+
+    fun saveSnippet(snippet: Snippet) = app.config.upsertSnippet(snippet)
+
+    fun deleteSnippet(snippetId: String) = app.config.deleteSnippet(snippetId)
 
     // ---------- 设置 ----------
 

@@ -111,5 +111,17 @@ class ConfigRepository(context: Context) {
 
     fun updateSettings(settings: AppSettings) = commit(_state.value.copy(settings = settings))
 
+    fun upsertSnippet(snippet: Snippet) = commit(
+        _state.value.let { s ->
+            val list = if (s.snippets.any { it.id == snippet.id }) s.snippets.map { if (it.id == snippet.id) snippet else it }
+            else s.snippets + snippet
+            s.copy(snippets = list)
+        }
+    )
+
+    fun deleteSnippet(snippetId: String) = commit(
+        _state.value.copy(snippets = _state.value.snippets.filterNot { it.id == snippetId })
+    )
+
     fun newId(): String = UUID.randomUUID().toString()
 }
